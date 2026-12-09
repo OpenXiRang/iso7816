@@ -3,6 +3,7 @@ package Iso7816;
 import ConfigReg::*;
 import RegIf::*;
 import Iso7816Regs::*;
+import IsoFrame::*;
 
 typedef struct {
   Bool t1;
@@ -45,8 +46,8 @@ module mkIso7816#(Iso7816Cfg cfg)(Iso7816Ifc#(aw, dw, fifoDepth))
   rule step_iso;
     if (atrP[0] && r.etu_div != 0) begin
       atrP[0] <= False;
-      rxR     <= 8'h3B; // Direct convention TS
-      rxParR  <= ^(8'h3B);
+      rxR     <= isoDirectTs;
+      rxParR  <= isoEvenPar(isoDirectTs);
       rxValR  <= True;
       atrR    <= True;
       parOkR  <= True;
@@ -55,14 +56,14 @@ module mkIso7816#(Iso7816Cfg cfg)(Iso7816Ifc#(aw, dw, fifoDepth))
     end else if (txP[0]) begin
       txP[0] <= False;
       Bit#(8) b = txV[0];
-      Bit#(1) ep = ^(b);
+      Bit#(1) ep = isoEvenPar(b);
       if (r.ctrl[1] == 1'b1) begin
         rxR    <= b;
         rxParR <= ep;
         rxValR <= True;
-        parOkR <= (^(b) ^ ep) == 1'b0;
+        parOkR <= isoParOk(b, ep);
       end
-      if (cfg.t1 && r.ctrl[2] == 1'b1) lrcR <= lrcR ^ b;
+      if (cfg.t1 && r.ctrl[2] == 1'b1) lrcR <= isoLrcStep(lrcR, b);
       cntR <= cntR + 1;
     end
   endrule

@@ -2,7 +2,9 @@ name: iso7816
 version: 0.1.0
 spec: '0.3'
 kind: ip
-lang: bsv
+lang:
+- bsv
+- bh
 identity:
   slug: iso7816-xirang-bsv
   display_name: ISO 7816-3 Smartcard Interface
